@@ -57,13 +57,14 @@
             <h1 class="text-lg font-black text-slate-900 tracking-tight">보컬 노트 Studio</h1>
             <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200">@Meraki Cloud</span>
           </div>
-          <p class="text-xs text-slate-500">가수별 정렬 · MR/완성도 · 단어/문법 공부 · A-B 구간반복 · 캘린더</p>
+          <p class="text-xs text-slate-500">가수별 정렬 · MR/완성도 · 단어장 · A-B 구간반복 · 캘린더</p>
         </div>
       </div>
 
       <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
         <button onclick="switchMainPage('studio')" id="pageTab-studio" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-violet-700 shadow-sm transition">🎼 가사 스튜디오</button>
         <button onclick="switchMainPage('calendar')" id="pageTab-calendar" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition">📅 연습 캘린더</button>
+        <button onclick="switchMainPage('vocab')" id="pageTab-vocab" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition">📖 내 단어장</button>
       </div>
 
       <div id="headerSearchWrap" class="flex-1 max-w-xs mx-1">
@@ -374,6 +375,38 @@
     </aside>
   </div>
 
+  <!-- 페이지 3: 내 단어장 (즐겨찾기 암기장) -->
+  <div id="vocabPageContainer" class="hidden max-w-5xl w-full mx-auto flex-1 flex-col gap-4 p-4">
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">📖 내 일본어 단어장</h2>
+          <p id="vocabCountSummary" class="text-xs font-bold text-violet-600 mt-0.5">저장된 단어: 총 0개 (미암기 0개)</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+            <button onclick="setVocabFilter('all')" id="vfilt-all" class="px-2.5 py-1 rounded-lg font-extrabold bg-white text-violet-700 shadow-sm">전체</button>
+            <button onclick="setVocabFilter('unlearned')" id="vfilt-unlearned" class="px-2.5 py-1 rounded-lg font-bold text-slate-600">미암기만</button>
+            <button onclick="setVocabFilter('learned')" id="vfilt-learned" class="px-2.5 py-1 rounded-lg font-bold text-slate-600">암기완료</button>
+          </div>
+
+          <button onclick="toggleVocabHideMeaning()" id="btnHideMeaning" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">
+            🙈 뜻 가리기: OFF
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 md:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+        <input type="text" id="manualVocabWord" placeholder="단어 / 히라가나 (예: 張り裂ける はりさける)" class="md:col-span-5 px-3 py-2 text-xs font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500">
+        <input type="text" id="manualVocabMeaning" placeholder="뜻 (예: 찢어지다, 터질 듯하다)" class="md:col-span-5 px-3 py-2 text-xs font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500">
+        <button onclick="addManualVocab()" class="md:col-span-2 py-2 rounded-xl text-xs font-extrabold bg-violet-600 hover:bg-violet-700 text-white transition">+ 직접 추가</button>
+      </div>
+
+      <div id="vocabCardGrid" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+  </div>
+
   <!-- 스크롤 시 우측에 따라오는 슬림 보컬 리모컨 -->
   <div id="floatingPracticeDock" class="fixed right-3 top-1/2 -translate-y-1/2 z-40 hidden flex-col items-center gap-2 bg-slate-900/90 backdrop-blur-md text-white p-2 rounded-2xl shadow-xl border border-slate-700/80 w-[84px]">
     <button onclick="toggleDspPlay()" id="floatPlayBtn" title="재생 / 일시정지" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-black text-base shadow transition flex items-center justify-center">▶</button>
@@ -391,7 +424,7 @@
 
   <!-- 화면 절반 크기 가사 공부 메모장 (PC: 우측 반 / 모바일: 하단 반) -->
   <div id="studyDrawer" class="fixed bottom-0 right-0 w-full h-[55vh] md:top-0 md:h-full md:w-1/2 bg-white border-t-2 md:border-t-0 md:border-l-2 border-blue-200 shadow-2xl z-50 hidden flex-col">
-    <div class="px-5 py-3.5 bg-blue-600 text-white flex items-center justify-between gap-2 flex-shrink-0">
+    <div class="px-5 py-3.5 bg-blue-600 text-white flex items-center justify-between gap-2 flex-shrink-0 flex-wrap">
       <div class="flex items-center gap-2">
         <span class="text-base font-black">📘 가사 단어 · 문법 공부 노트</span>
         <span id="studyStanzaBadge" class="text-xs font-bold bg-blue-500 px-2 py-0.5 rounded-full">1 / 1</span>
@@ -421,10 +454,10 @@
 
       <div>
         <label class="block text-xs font-extrabold text-slate-700 mb-1">📖 단어 정리 (한자 · 히라가나 · 뜻)</label>
-        <textarea id="studyVocabInput" oninput="debounceSaveStudyNote()" rows="5" placeholder="예:&#10;・張り裂ける (はりさける) : 찢어지다, 터질 듯하다&#10;・声 (こえ) : 목소리" class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:border-blue-500"></textarea>
-      </div>
-<!-- 단어 한 줄씩 바로 즐겨찾기(⭐) 할 수 있는 퀵 버튼 목록 -->
+        <textarea id="studyVocabInput" oninput="debounceSaveStudyNote(); renderStudyVocabQuickButtons();" rows="5" placeholder="예:&#10;・張り裂ける (はりさける) : 찢어지다, 터질 듯하다&#10;・声 (こえ) : 목소리" class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:border-blue-500"></textarea>
         <div id="studyVocabQuickList" class="mt-2 space-y-1.5"></div>
+      </div>
+
       <div>
         <label class="block text-xs font-extrabold text-slate-700 mb-1">📝 문법 · 표현 포인트</label>
         <textarea id="studyGrammarInput" oninput="debounceSaveStudyNote()" rows="5" placeholder="예:&#10;・~ほどの : ~할 정도의&#10;・~ても : ~해도 (역접 조건)" class="w-full px-3.5 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:border-blue-500"></textarea>
@@ -434,6 +467,26 @@
     <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between flex-shrink-0">
       <span id="studySaveStatus" class="text-xs font-bold text-slate-400">입력 시 클라우드에 자동 저장됩니다</span>
       <button onclick="saveStudyNoteNow()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">💾 저장 완료</button>
+    </div>
+  </div>
+
+  <!-- AI 공부 노트 일괄 붙여넣기 모달 -->
+  <div id="bulkStudyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-black text-slate-900">📥 AI 단어 · 문법 공부 노트 한 번에 채우기</h3>
+        <button onclick="closeBulkStudyImportModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="mt-3 space-y-3 text-xs">
+        <p class="text-slate-600 leading-relaxed">
+          Gemini에게 받은 공부 노트용 JSON 코드를 아래 칸에 그대로 붙여넣고 <strong>[곡 전체에 자동 반영 & 저장]</strong>을 누르세요.
+        </p>
+        <textarea id="bulkStudyJsonInput" rows="10" placeholder='{"0": {"furi": "...", "vocab": "...", "grammar": "..."}, "1": {...}}' class="w-full px-3.5 py-3 text-xs font-mono bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:bg-white focus:border-blue-500"></textarea>
+        <div class="flex justify-end gap-2 pt-1">
+          <button onclick="closeBulkStudyImportModal()" class="px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-600">취소</button>
+          <button onclick="applyBulkStudyJson()" class="px-5 py-2 rounded-xl font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow">✨ 곡 전체에 자동 반영 & 저장</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -575,6 +628,7 @@
 
     let songsMap = {};
     let calendarLogsMap = {};
+    let vocabBookMap = {};
     let activeSongId = "";
     let activeCategory = "ALL";
     let sortMode = "artist";
@@ -592,6 +646,9 @@
     let selectedDateStr = formatDateKey(nowInit);
     let draftDaySongs = [];
     let currentDayPracticedFlag = false;
+
+    let vocabFilterMode = "all";
+    let hideVocabMeaning = false;
 
     let isReadonly = false;
     let ownerPin = localStorage.getItem("vocal_owner_pin") || "1234";
@@ -702,10 +759,9 @@
       if (countEl) countEl.innerText = `인식된 구절: 총 ${raw.trim() ? parsed.length : 0}구절`;
     }
 
-    /* Firebase 동기화 */
+    /* Firebase 실시간 동기화 */
     function initFirebaseSync() {
-      const songsRef = rtdb.ref("vocal_studio_v3/songs");
-      songsRef.on("value", (snapshot) => {
+      rtdb.ref("vocal_studio_v3/songs").on("value", (snapshot) => {
         songsMap = filterValidSongs(snapshot.val());
         const keys = Object.keys(songsMap);
         if (!songsMap[activeSongId] && keys.length > 0) activeSongId = keys[0];
@@ -719,11 +775,16 @@
         updateCloudBadge("⚠️ 연결 확인 필요 (" + (err.code || "오류") + ")", false);
       });
 
-      const calRef = rtdb.ref("vocal_studio_v3/calendar");
-      calRef.on("value", (snapshot) => {
+      rtdb.ref("vocal_studio_v3/calendar").on("value", (snapshot) => {
         calendarLogsMap = snapshot.val() || {};
         renderCalendarMonth();
         loadSelectedDateDetail(selectedDateStr, false);
+      });
+
+      rtdb.ref("vocal_studio_v3/vocabBook").on("value", (snapshot) => {
+        vocabBookMap = snapshot.val() || {};
+        renderVocabPage();
+        renderStudyVocabQuickButtons();
       });
     }
 
@@ -763,31 +824,38 @@
       if (dotEl) dotEl.className = ok ? "w-2 h-2 rounded-full bg-emerald-500" : "w-2 h-2 rounded-full bg-amber-500";
     }
 
-    /* 페이지 전환 */
+    /* 상단 페이지 전환 (스튜디오 / 캘린더 / 내 단어장) */
     function switchMainPage(page) {
       const studioEl = document.getElementById("studioPageContainer");
       const calEl = document.getElementById("calendarPageContainer");
+      const vocabEl = document.getElementById("vocabPageContainer");
       const searchEl = document.getElementById("headerSearchWrap");
-      const tabStudio = document.getElementById("pageTab-studio");
-      const tabCal = document.getElementById("pageTab-calendar");
-      <button onclick="switchMainPage('vocab')" id="pageTab-vocab" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition">📖 내 단어장</button>
+
+      const activeTabCls = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-violet-700 shadow-sm transition";
+      const normalTabCls = "px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+
+      studioEl.classList.add("hidden");
+      calEl.classList.add("hidden"); calEl.classList.remove("flex");
+      vocabEl.classList.add("hidden"); vocabEl.classList.remove("flex");
+      searchEl.classList.add("hidden");
+
+      document.getElementById("pageTab-studio").className = normalTabCls;
+      document.getElementById("pageTab-calendar").className = normalTabCls;
+      document.getElementById("pageTab-vocab").className = normalTabCls;
 
       if (page === "calendar") {
-        studioEl.classList.add("hidden");
-        calEl.classList.remove("hidden");
-        calEl.classList.add("flex");
-        searchEl.classList.add("hidden");
-        tabCal.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-violet-700 shadow-sm transition";
-        tabStudio.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        calEl.classList.remove("hidden"); calEl.classList.add("flex");
+        document.getElementById("pageTab-calendar").className = activeTabCls;
         renderCalendarMonth();
         loadSelectedDateDetail(selectedDateStr, true);
+      } else if (page === "vocab") {
+        vocabEl.classList.remove("hidden"); vocabEl.classList.add("flex");
+        document.getElementById("pageTab-vocab").className = activeTabCls;
+        renderVocabPage();
       } else {
-        calEl.classList.add("hidden");
-        calEl.classList.remove("flex");
         studioEl.classList.remove("hidden");
         searchEl.classList.remove("hidden");
-        tabStudio.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-violet-700 shadow-sm transition";
-        tabCal.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        document.getElementById("pageTab-studio").className = activeTabCls;
         setTimeout(() => resizeAndRedrawCanvas(), 30);
       }
       updateFloatingDockVisibility();
@@ -1175,7 +1243,7 @@
       }
     }
 
-    /* 반화면 공부 메모장 */
+    /* 반화면 공부 메모장 & 일괄 붙여넣기 */
     function openStudyDrawer(sIdx, ev) {
       if (ev) ev.stopPropagation();
       const song = songsMap[activeSongId];
@@ -1194,6 +1262,8 @@
       document.getElementById("studyVocabInput").value = note.vocab || "";
       document.getElementById("studyGrammarInput").value = note.grammar || "";
       document.getElementById("studySaveStatus").innerText = isReadonly ? "🔒 열람 전용 모드 (수정 불가)" : "입력 시 클라우드에 자동 저장됩니다";
+
+      renderStudyVocabQuickButtons();
 
       const drawer = document.getElementById("studyDrawer");
       drawer.classList.remove("hidden");
@@ -1237,6 +1307,218 @@
       saveSingleSongToCloud(activeSongId);
       const now = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       document.getElementById("studySaveStatus").innerText = `☁️ 저장 완료 (${now})`;
+    }
+
+    function openBulkStudyImportModal() {
+      if (isReadonly) return alert("현재 열람 전용(잠금) 상태입니다.");
+      document.getElementById("bulkStudyJsonInput").value = "";
+      const m = document.getElementById("bulkStudyModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeBulkStudyImportModal() {
+      const m = document.getElementById("bulkStudyModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function applyBulkStudyJson() {
+      const raw = document.getElementById("bulkStudyJsonInput").value.trim();
+      if (!raw) return alert("붙여넣은 내용이 없습니다.");
+      const song = songsMap[activeSongId];
+      if (!song || !song.stanzas) return;
+
+      try {
+        const cleaned = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+        const parsed = JSON.parse(cleaned);
+        if (!song.studyNotes) song.studyNotes = {};
+        let appliedCount = 0;
+
+        Object.entries(parsed).forEach(([idxStr, item]) => {
+          const idx = parseInt(idxStr, 10);
+          if (!isNaN(idx) && song.stanzas[idx] && item) {
+            if (item.furi) song.stanzas[idx].furi = item.furi;
+            song.studyNotes[idx] = { vocab: item.vocab || "", grammar: item.grammar || "", updatedAt: Date.now() };
+            appliedCount++;
+          }
+        });
+
+        renderLyricsPaperOnly();
+        saveSingleSongToCloud(activeSongId);
+        closeBulkStudyImportModal();
+        openStudyDrawer(0);
+        alert(`총 ${appliedCount}개 구절의 히라가나·단어·문법 노트가 한 번에 적용되었습니다!`);
+      } catch (err) {
+        alert("형식 오류가 있습니다. 중괄호({ ... }) 전체를 빠짐없이 복사했는지 확인해 주세요.\n(" + err.message + ")");
+      }
+    }
+
+    /* 내 단어장 (즐겨찾기 암기장) */
+    function parseVocabLine(line) {
+      const cleaned = line.replace(/^[・•\-*]\s*/, "").trim();
+      if (!cleaned) return null;
+      const parts = cleaned.split(/\s*[:：]\s*/);
+      return { word: (parts[0] || "").trim(), meaning: (parts.slice(1).join(" : ") || "").trim() };
+    }
+
+    function makeVocabKey(word) {
+      return "v_" + Array.from(word).map(c => c.charCodeAt(0).toString(16)).join("").slice(0, 40);
+    }
+
+    function renderStudyVocabQuickButtons() {
+      const wrap = document.getElementById("studyVocabQuickList");
+      const inputEl = document.getElementById("studyVocabInput");
+      if (!wrap || !inputEl) return;
+
+      const lines = inputEl.value.split(/\r?\n/).map(parseVocabLine).filter(Boolean);
+      if (lines.length === 0) { wrap.innerHTML = ""; return; }
+
+      wrap.innerHTML = `<div class="text-[11px] font-bold text-slate-400">⭐ 모르는 단어를 눌러 내 단어장에 저장하세요:</div>`;
+      lines.forEach((item) => {
+        const vKey = makeVocabKey(item.word);
+        const isSaved = !!vocabBookMap[vKey];
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs " +
+          (isSaved ? "bg-amber-50 border-amber-300" : "bg-white border-slate-200");
+
+        const safeWord = item.word.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const safeMean = item.meaning.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        row.innerHTML = `
+          <div class="truncate">
+            <span class="font-extrabold text-slate-900">${item.word}</span>
+            ${item.meaning ? `<span class="text-slate-500 ml-1.5">: ${item.meaning}</span>` : ""}
+          </div>
+          <button type="button" onclick="toggleVocabBookmark('${safeWord}', '${safeMean}')"
+            class="flex-shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${isSaved ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 hover:bg-amber-100 text-slate-700'}">
+            ${isSaved ? '★ 저장됨' : '☆ 단어장'}
+          </button>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+
+    function toggleVocabBookmark(word, meaning) {
+      if (isReadonly) return alert("잠금 상태입니다.");
+      const vKey = makeVocabKey(word);
+      if (vocabBookMap[vKey]) {
+        rtdb.ref("vocal_studio_v3/vocabBook/" + vKey).remove();
+      } else {
+        const song = songsMap[activeSongId];
+        rtdb.ref("vocal_studio_v3/vocabBook/" + vKey).set({
+          id: vKey,
+          word,
+          meaning,
+          songTitle: song ? song.title : "직접 추가",
+          learned: false,
+          createdAt: Date.now()
+        });
+      }
+    }
+
+    function addManualVocab() {
+      if (isReadonly) return alert("잠금 상태입니다.");
+      const w = document.getElementById("manualVocabWord").value.trim();
+      const m = document.getElementById("manualVocabMeaning").value.trim();
+      if (!w) return alert("단어를 입력해 주세요.");
+      const vKey = makeVocabKey(w);
+      rtdb.ref("vocal_studio_v3/vocabBook/" + vKey).set({
+        id: vKey, word: w, meaning: m, songTitle: "직접 추가", learned: false, createdAt: Date.now()
+      });
+      document.getElementById("manualVocabWord").value = "";
+      document.getElementById("manualVocabMeaning").value = "";
+    }
+
+    function setVocabFilter(mode) {
+      vocabFilterMode = mode;
+      ["all", "unlearned", "learned"].forEach((m) => {
+        const btn = document.getElementById("vfilt-" + m);
+        if (btn) {
+          btn.className = (m === mode)
+            ? "px-2.5 py-1 rounded-lg font-extrabold bg-white text-violet-700 shadow-sm"
+            : "px-2.5 py-1 rounded-lg font-bold text-slate-600";
+        }
+      });
+      renderVocabPage();
+    }
+
+    function toggleVocabHideMeaning() {
+      hideVocabMeaning = !hideVocabMeaning;
+      const btn = document.getElementById("btnHideMeaning");
+      if (hideVocabMeaning) {
+        btn.innerText = "🙈 뜻 가리기: ON (클릭해 확인)";
+        btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-violet-600 text-white border border-violet-600 transition";
+      } else {
+        btn.innerText = "🙈 뜻 가리기: OFF";
+        btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition";
+      }
+      renderVocabPage();
+    }
+
+    function toggleVocabLearned(vKey, ev) {
+      ev.stopPropagation();
+      if (isReadonly) return alert("잠금 상태입니다.");
+      const item = vocabBookMap[vKey];
+      if (!item) return;
+      rtdb.ref("vocal_studio_v3/vocabBook/" + vKey + "/learned").set(!item.learned);
+    }
+
+    function deleteVocabItem(vKey, ev) {
+      ev.stopPropagation();
+      if (isReadonly) return alert("잠금 상태입니다.");
+      rtdb.ref("vocal_studio_v3/vocabBook/" + vKey).remove();
+    }
+
+    function renderVocabPage() {
+      const grid = document.getElementById("vocabCardGrid");
+      const summary = document.getElementById("vocabCountSummary");
+      if (!grid || !summary) return;
+
+      const allItems = Object.values(vocabBookMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const unlearnedCount = allItems.filter(i => !i.learned).length;
+      summary.innerText = `저장된 단어: 총 ${allItems.length}개 (미암기 ${unlearnedCount}개)`;
+
+      const filtered = allItems.filter((item) => {
+        if (vocabFilterMode === "unlearned") return !item.learned;
+        if (vocabFilterMode === "learned") return !!item.learned;
+        return true;
+      });
+
+      grid.innerHTML = "";
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-sm font-bold text-slate-400">저장된 단어가 없습니다. 가사의 [공부] 창에서 모르는 단어 옆 [☆ 단어장] 버튼을 눌러 추가해 보세요!</div>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl border transition cursor-pointer " +
+          (item.learned ? "bg-emerald-50/50 border-emerald-200" : "bg-white border-slate-200 hover:border-violet-300 shadow-sm");
+
+        card.onclick = () => {
+          const mEl = card.querySelector(".vocab-meaning-text");
+          if (mEl) mEl.classList.toggle("blur-sm");
+        };
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-100">🎵 ${item.songTitle || '단어장'}</span>
+              <div class="text-base font-black text-slate-900 mt-1.5">${item.word}</div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="toggleVocabLearned('${item.id}', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition ${item.learned ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-emerald-50'}">
+                ${item.learned ? '✓ 암기됨' : '암기 체크'}
+              </button>
+              <button onclick="deleteVocabItem('${item.id}', event)" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-rose-600">✕</button>
+            </div>
+          </div>
+          <div class="vocab-meaning-text mt-2.5 pt-2 border-t border-slate-100 text-sm font-bold text-slate-700 transition ${hideVocabMeaning ? 'blur-sm select-none' : ''}">
+            ${item.meaning || '(뜻 미입력)'}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
     }
 
     /* 캔버스 필기 & 지우개 */
@@ -1671,7 +1953,7 @@
       if (!url) { wrap.classList.add("hidden"); iframe.src = ""; return; }
       const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (match && match[1]) {
-        const previewUrl = `https://drive.google.com/file/d/${match[1]}/preview`;
+        const previewUrl = `[https://drive.google.com/file/d/$](https://drive.google.com/file/d/$){match[1]}/preview`;
         if (iframe.src !== previewUrl) iframe.src = previewUrl;
         extLink.href = url;
         wrap.classList.remove("hidden");
@@ -2068,12 +2350,12 @@
       const m = document.getElementById("cloudModal");
       m.classList.remove("hidden");
       m.classList.add("flex");
-      document.getElementById("cloudStatsDetail").innerText = `현재 클라우드에 총 ${Object.keys(songsMap).length}곡의 데이터와 캘린더 기록이 저장되어 있습니다.`;
+      document.getElementById("cloudStatsDetail").innerText = `현재 클라우드에 총 ${Object.keys(songsMap).length}곡의 데이터, 캘린더, 단어장(${Object.keys(vocabBookMap).length}개)이 저장되어 있습니다.`;
     }
     function closeCloudStatusModal() { const m = document.getElementById("cloudModal"); m.classList.add("hidden"); m.classList.remove("flex"); }
 
     function exportJsonBackup() {
-      const blob = new Blob([JSON.stringify({ songs: songsMap, calendar: calendarLogsMap }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ songs: songsMap, calendar: calendarLogsMap, vocabBook: vocabBookMap }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `meraki_vocal_backup_${new Date().toISOString().slice(0,10)}.json`;
@@ -2088,9 +2370,11 @@
           const data = JSON.parse(e.target.result);
           if (data.songs) { songsMap = filterValidSongs(data.songs); rtdb.ref("vocal_studio_v3/songs").set(songsMap); }
           if (data.calendar) { calendarLogsMap = data.calendar; rtdb.ref("vocal_studio_v3/calendar").set(calendarLogsMap); }
+          if (data.vocabBook) { vocabBookMap = data.vocabBook; rtdb.ref("vocal_studio_v3/vocabBook").set(vocabBookMap); }
           renderSidebarSongs();
           renderActiveSongWorkspace(true);
           renderCalendarMonth();
+          renderVocabPage();
           alert("백업 데이터를 복원했습니다!");
         } catch (err) {
           alert("올바른 JSON 백업 파일이 아닙니다.");
@@ -2100,347 +2384,6 @@
     }
 
     window.addEventListener("DOMContentLoaded", initFirebaseSync);
-  </script>
-  <!-- AI 공부 노트 일괄 붙여넣기 모달 -->
-  <div id="bulkStudyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="text-base font-black text-slate-900">📥 AI 단어 · 문법 공부 노트 한 번에 채우기</h3>
-        <button onclick="closeBulkStudyImportModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
-      </div>
-      <div class="mt-3 space-y-3 text-xs">
-        <p class="text-slate-600 leading-relaxed">
-          Gemini에게 <strong>"이 곡 가사 전체 공부 노트용 JSON으로 뽑아줘"</strong>라고 받은 코드를 아래 칸에 그대로 붙여넣고 <strong>[곡 전체에 자동 반영]</strong>을 누르세요. 구절별로 히라가나·단어·문법이 한 번에 들어갑니다.
-        </p>
-        <textarea id="bulkStudyJsonInput" rows="10" placeholder='{"0": {"furi": "...", "vocab": "...", "grammar": "..."}, "1": {...}}'
-          class="w-full px-3.5 py-3 text-xs font-mono bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:bg-white focus:border-blue-500"></textarea>
-        <div class="flex justify-end gap-2 pt-1">
-          <button onclick="closeBulkStudyImportModal()" class="px-4 py-2 rounded-xl font-bold bg-slate-100 text-slate-600">취소</button>
-          <button onclick="applyBulkStudyJson()" class="px-5 py-2 rounded-xl font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow">✨ 곡 전체에 자동 반영 & 저장</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <script>
-    function openBulkStudyImportModal() {
-      if (isReadonly) return alert("현재 열람 전용(잠금) 상태입니다.");
-      document.getElementById("bulkStudyJsonInput").value = "";
-      const m = document.getElementById("bulkStudyModal");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-    }
-
-    function closeBulkStudyImportModal() {
-      const m = document.getElementById("bulkStudyModal");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    }
-
-    function applyBulkStudyJson() {
-      const raw = document.getElementById("bulkStudyJsonInput").value.trim();
-      if (!raw) return alert("붙여넣은 내용이 없습니다.");
-
-      const song = songsMap[activeSongId];
-      if (!song || !song.stanzas) return;
-
-      try {
-        // 코드 블록(```json ... ```)이 섞여 들어와도 자동 제거
-        const cleaned = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
-        const parsed = JSON.parse(cleaned);
-
-        if (!song.studyNotes) song.studyNotes = {};
-        let appliedCount = 0;
-
-        Object.entries(parsed).forEach(([idxStr, item]) => {
-          const idx = parseInt(idxStr, 10);
-          if (!isNaN(idx) && song.stanzas[idx] && item) {
-            if (item.furi) song.stanzas[idx].furi = item.furi;
-            song.studyNotes[idx] = {
-              vocab: item.vocab || "",
-              grammar: item.grammar || "",
-              updatedAt: Date.now()
-            };
-            appliedCount++;
-          }
-        });
-
-        renderLyricsPaperOnly();
-        saveSingleSongToCloud(activeSongId);
-        closeBulkStudyImportModal();
-        openStudyDrawer(0);
-        alert(`총 ${appliedCount}개 구절의 히라가나·단어·문법 노트가 한 번에 적용되었습니다!`);
-      } catch (err) {
-        alert("형식 오류가 있습니다. Gemini가 준 중괄호({ ... }) 전체를 빠짐없이 복사했는지 확인해 주세요.\n(" + err.message + ")");
-      }
-    }
-  </script>
-  <!-- 페이지 3: 내 단어장 (즐겨찾기 암기장) -->
-  <div id="vocabPageContainer" class="hidden max-w-5xl w-full mx-auto flex-1 flex-col gap-4 p-4">
-    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
-        <div>
-          <h2 class="text-xl font-black text-slate-900">📖 내 일본어 단어장</h2>
-          <p id="vocabCountSummary" class="text-xs font-bold text-violet-600 mt-0.5">저장된 단어: 총 0개 (미암기 0개)</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- 필터 버튼 -->
-          <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
-            <button onclick="setVocabFilter('all')" id="vfilt-all" class="px-2.5 py-1 rounded-lg font-extrabold bg-white text-violet-700 shadow-sm">전체</button>
-            <button onclick="setVocabFilter('unlearned')" id="vfilt-unlearned" class="px-2.5 py-1 rounded-lg font-bold text-slate-600">미암기만</button>
-            <button onclick="setVocabFilter('learned')" id="vfilt-learned" class="px-2.5 py-1 rounded-lg font-bold text-slate-600">암기완료</button>
-          </div>
-
-          <!-- 뜻 가리기(암기 테스트) 토글 -->
-          <button onclick="toggleVocabHideMeaning()" id="btnHideMeaning" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">
-            🙈 뜻 가리기: OFF
-          </button>
-        </div>
-      </div>
-
-      <!-- 직접 단어 추가 바 -->
-      <div class="mt-4 grid grid-cols-1 md:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
-        <input type="text" id="manualVocabWord" placeholder="단어 / 히라가나 (예: 張り裂ける はりさける)" class="md:col-span-5 px-3 py-2 text-xs font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500">
-        <input type="text" id="manualVocabMeaning" placeholder="뜻 (예: 찢어지다, 터질 듯하다)" class="md:col-span-5 px-3 py-2 text-xs font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500">
-        <button onclick="addManualVocab()" class="md:col-span-2 py-2 rounded-xl text-xs font-extrabold bg-violet-600 hover:bg-violet-700 text-white transition">+ 직접 추가</button>
-      </div>
-
-      <!-- 단어 카드 리스트 -->
-      <div id="vocabCardGrid" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-    </section>
-  </div>
-
-  <script>
-    let vocabBookMap = {};
-    let vocabFilterMode = "all"; // 'all' | 'unlearned' | 'learned'
-    let hideVocabMeaning = false;
-
-    // 1. Firebase 단어장 실시간 동기화
-    rtdb.ref("vocal_studio_v3/vocabBook").on("value", (snap) => {
-      vocabBookMap = snap.val() || {};
-      renderVocabPage();
-      renderStudyVocabQuickButtons();
-    });
-
-    // 2. 페이지 전환 함수 확장 (기존 switchMainPage에 vocab 탭 연결)
-    const _origSwitchMainPage = window.switchMainPage;
-    window.switchMainPage = function(page) {
-      const vocabEl = document.getElementById("vocabPageContainer");
-      const tabVocab = document.getElementById("pageTab-vocab");
-      const studioEl = document.getElementById("studioPageContainer");
-      const calEl = document.getElementById("calendarPageContainer");
-      const searchEl = document.getElementById("headerSearchWrap");
-      const tabStudio = document.getElementById("pageTab-studio");
-      const tabCal = document.getElementById("pageTab-calendar");
-
-      if (page === "vocab") {
-        studioEl.classList.add("hidden");
-        calEl.classList.add("hidden");
-        calEl.classList.remove("flex");
-        searchEl.classList.add("hidden");
-        vocabEl.classList.remove("hidden");
-        vocabEl.classList.add("flex");
-
-        tabVocab.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-violet-700 shadow-sm transition";
-        tabStudio.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition";
-        tabCal.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition";
-        renderVocabPage();
-        if (typeof updateFloatingDockVisibility === "function") updateFloatingDockVisibility();
-      } else {
-        vocabEl.classList.add("hidden");
-        vocabEl.classList.remove("flex");
-        tabVocab.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition";
-        _origSwitchMainPage(page);
-      }
-    };
-
-    // 3. 공부 노트 열 때 / 단어 수정할 때 단어별 즐겨찾기(⭐) 버튼 자동 생성
-    const _origOpenStudyDrawer = window.openStudyDrawer;
-    window.openStudyDrawer = function(sIdx, ev) {
-      _origOpenStudyDrawer(sIdx, ev);
-      renderStudyVocabQuickButtons();
-    };
-
-    document.getElementById("studyVocabInput")?.addEventListener("input", renderStudyVocabQuickButtons);
-
-    function parseVocabLine(line) {
-      const cleaned = line.replace(/^[・•\-*]\s*/, "").trim();
-      if (!cleaned) return null;
-      const parts = cleaned.split(/\s*[:：]\s*/);
-      return {
-        word: (parts[0] || "").trim(),
-        meaning: (parts.slice(1).join(" : ") || "").trim()
-      };
-    }
-
-    function makeVocabKey(word) {
-      return "v_" + Array.from(word).map(c => c.charCodeAt(0).toString(16)).join("").slice(0, 40);
-    }
-
-    function renderStudyVocabQuickButtons() {
-      const wrap = document.getElementById("studyVocabQuickList");
-      const inputEl = document.getElementById("studyVocabInput");
-      if (!wrap || !inputEl) return;
-
-      const lines = inputEl.value.split(/\r?\n/).map(parseVocabLine).filter(Boolean);
-      if (lines.length === 0) {
-        wrap.innerHTML = "";
-        return;
-      }
-
-      wrap.innerHTML = `<div class="text-[11px] font-bold text-slate-400">⭐ 모르는 단어를 눌러 내 단어장에 저장하세요:</div>`;
-      lines.forEach((item) => {
-        const vKey = makeVocabKey(item.word);
-        const isSaved = !!vocabBookMap[vKey];
-        const row = document.createElement("div");
-        row.className = "flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs " +
-          (isSaved ? "bg-amber-50 border-amber-300" : "bg-white border-slate-200");
-
-        const safeWord = item.word.replace(/'/g, "\\'");
-        const safeMean = item.meaning.replace(/'/g, "\\'");
-        row.innerHTML = `
-          <div class="truncate">
-            <span class="font-extrabold text-slate-900">${item.word}</span>
-            ${item.meaning ? `<span class="text-slate-500 ml-1.5">: ${item.meaning}</span>` : ""}
-          </div>
-          <button type="button" onclick="toggleVocabBookmark('${safeWord}', '${safeMean}')"
-            class="flex-shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${isSaved ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 hover:bg-amber-100 text-slate-700'}">
-            ${isSaved ? '★ 저장됨' : '☆ 단어장'}
-          </button>
-        `;
-        wrap.appendChild(row);
-      });
-    }
-
-    function toggleVocabBookmark(word, meaning) {
-      if (isReadonly) return alert("잠금 상태입니다.");
-      const vKey = makeVocabKey(word);
-      if (vocabBookMap[vKey]) {
-        rtdb.ref("vocal_studio_v3/vocabBook/" + vKey).remove();
-      } else {
-        const song = songsMap[activeSongId];
-        const entry = {
-          id: vKey,
-          word,
-          meaning,
-          songTitle: song ? song.title : "직접 추가",
-          learned: false,
-          createdAt: Date.now()
-        };
-        rtdb.ref("vocal_studio_v3/vocabBook/" + vKey).set(entry);
-      }
-    }
-
-    function addManualVocab() {
-      if (isReadonly) return alert("잠금 상태입니다.");
-      const w = document.getElementById("manualVocabWord").value.trim();
-      const m = document.getElementById("manualVocabMeaning").value.trim();
-      if (!w) return alert("단어를 입력해 주세요.");
-      const vKey = makeVocabKey(w);
-      rtdb.ref("vocal_studio_v3/vocabBook/" + vKey).set({
-        id: vKey,
-        word: w,
-        meaning: m,
-        songTitle: "직접 추가",
-        learned: false,
-        createdAt: Date.now()
-      });
-      document.getElementById("manualVocabWord").value = "";
-      document.getElementById("manualVocabMeaning").value = "";
-    }
-
-    function setVocabFilter(mode) {
-      vocabFilterMode = mode;
-      ["all", "unlearned", "learned"].forEach((m) => {
-        const btn = document.getElementById("vfilt-" + m);
-        if (btn) {
-          btn.className = (m === mode)
-            ? "px-2.5 py-1 rounded-lg font-extrabold bg-white text-violet-700 shadow-sm"
-            : "px-2.5 py-1 rounded-lg font-bold text-slate-600";
-        }
-      });
-      renderVocabPage();
-    }
-
-    function toggleVocabHideMeaning() {
-      hideVocabMeaning = !hideVocabMeaning;
-      const btn = document.getElementById("btnHideMeaning");
-      if (hideVocabMeaning) {
-        btn.innerText = "🙈 뜻 가리기: ON (클릭해 확인)";
-        btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-violet-600 text-white border border-violet-600 transition";
-      } else {
-        btn.innerText = "🙈 뜻 가리기: OFF";
-        btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition";
-      }
-      renderVocabPage();
-    }
-
-    function toggleVocabLearned(vKey, ev) {
-      ev.stopPropagation();
-      if (isReadonly) return alert("잠금 상태입니다.");
-      const item = vocabBookMap[vKey];
-      if (!item) return;
-      rtdb.ref("vocal_studio_v3/vocabBook/" + vKey + "/learned").set(!item.learned);
-    }
-
-    function deleteVocabItem(vKey, ev) {
-      ev.stopPropagation();
-      if (isReadonly) return alert("잠금 상태입니다.");
-      rtdb.ref("vocal_studio_v3/vocabBook/" + vKey).remove();
-    }
-
-    function renderVocabPage() {
-      const grid = document.getElementById("vocabCardGrid");
-      const summary = document.getElementById("vocabCountSummary");
-      if (!grid || !summary) return;
-
-      const allItems = Object.values(vocabBookMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const unlearnedCount = allItems.filter(i => !i.learned).length;
-      summary.innerText = `저장된 단어: 총 ${allItems.length}개 (미암기 ${unlearnedCount}개)`;
-
-      const filtered = allItems.filter((item) => {
-        if (vocabFilterMode === "unlearned") return !item.learned;
-        if (vocabFilterMode === "learned") return !!item.learned;
-        return true;
-      });
-
-      grid.innerHTML = "";
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full py-12 text-center text-sm font-bold text-slate-400">저장된 단어가 없습니다. 가사의 [공부] 창에서 모르는 단어 옆 [☆ 단어장] 버튼을 눌러 추가해 보세요!</div>`;
-        return;
-      }
-
-      filtered.forEach((item) => {
-        const card = document.createElement("div");
-        card.className = "p-4 rounded-2xl border transition cursor-pointer " +
-          (item.learned ? "bg-emerald-50/50 border-emerald-200" : "bg-white border-slate-200 hover:border-violet-300 shadow-sm");
-
-        // 뜻 가리기 모드일 때 카드 클릭하면 뜻 살짝 보여주기
-        card.onclick = () => {
-          const mEl = card.querySelector(".vocab-meaning-text");
-          if (mEl) mEl.classList.toggle("blur-sm");
-        };
-
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-100">🎵 ${item.songTitle || '단어장'}</span>
-              <div class="text-base font-black text-slate-900 mt-1.5">${item.word}</div>
-            </div>
-            <div class="flex items-center gap-1">
-              <button onclick="toggleVocabLearned('${item.id}', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition ${item.learned ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-emerald-50'}">
-                ${item.learned ? '✓ 암기됨' : '암기 체크'}
-              </button>
-              <button onclick="deleteVocabItem('${item.id}', event)" class="px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-rose-600">✕</button>
-            </div>
-          </div>
-          <div class="vocab-meaning-text mt-2.5 pt-2 border-t border-slate-100 text-sm font-bold text-slate-700 transition ${hideVocabMeaning ? 'blur-sm select-none' : ''}">
-            ${item.meaning || '(뜻 미입력)'}
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
   </script>
 </body>
 </html>
